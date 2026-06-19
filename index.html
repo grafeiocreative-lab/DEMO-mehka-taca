@@ -797,24 +797,9 @@
     <p>&copy; 2026 Mehka taca &middot; Maribor &middot; Design: <a href="#">Grafeio</a></p>
   </footer>
 
-  <!-- ====== SUPABASE SDK ====== -->
-  <!-- Ko povežeš Supabase, odkomentiraj:
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  -->
-
   <script>
   /* ============================================================
-     KONFIGURACIJA — zamenjaj z dejanskimi vrednostmi
-     ============================================================ */
-  const CONFIG = {
-    // Supabase (odkomentiraj ko povežeš):
-    // SUPABASE_URL: 'https://xxxxx.supabase.co',
-    // SUPABASE_KEY: 'eyJhbGciOi...',
-    DEMO_MODE: true  // false ko povežeš Supabase
-  };
-
-  /* ============================================================
-     STORITVE — v produkciji pridejo iz Supabase
+     STORITVE
      ============================================================ */
   const STORITVE = [
     { id: '1', ime: 'Striženje mali pes',    trajanje: 60,  cena: 25,  opis: 'Psi do 10 kg',              icon: 'img/icon-strizenje-mali.png', vrstni_red: 1 },
@@ -826,7 +811,7 @@
   ];
 
   /* ============================================================
-     DELOVNI ČAS — v produkciji iz Supabase tabele delovni_cas
+     DELOVNI ČAS
      ============================================================ */
   const DELOVNI_CAS = {
     0: { od: '08:00', do: '16:00' },  // ponedeljek
@@ -839,7 +824,7 @@
   };
 
   /* ============================================================
-     DEMO: zasedeni termini (v produkciji iz Supabase)
+     ZASEDENI TERMINI (demo podatki)
      ============================================================ */
   const ZASEDENI_DEMO = [
     { datum: getTodayStr(), cas: '09:00', trajanje: 60 },
@@ -988,8 +973,6 @@
   }
 
   function isSlotTaken(date, time, duration) {
-    // DEMO mode: preverja lokalni array
-    // PRODUKCIJA: Supabase query
     const slotStart = timeToMin(time);
     const slotEnd = slotStart + duration;
 
@@ -1048,6 +1031,15 @@
   }
 
   /* ---------- PREGLED ---------- */
+  function escapeHTML(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
   function renderSummary() {
     const s = state.selectedService;
     const endTime = minToTime(timeToMin(state.selectedSlot) + s.trajanje);
@@ -1057,16 +1049,22 @@
 
     const dateStr = `${dnevi[dateObj.getDay()]}, ${dateObj.getDate()}. ${meseci[dateObj.getMonth()]} ${dateObj.getFullYear()}`;
 
+    const ime = escapeHTML(document.getElementById('ime').value);
+    const tel = escapeHTML(document.getElementById('tel').value);
+    const pes = escapeHTML(document.getElementById('pes').value);
+    const pasma = escapeHTML(document.getElementById('pasma').value);
+    const opombe = escapeHTML(document.getElementById('opombe').value);
+
     const html = `
-      <strong>${s.ime}</strong><br>
+      <strong>${escapeHTML(s.ime)}</strong><br>
       📅 ${dateStr}<br>
       🕐 ${state.selectedSlot} – ${endTime} (${s.trajanje} min)<br>
       💰 ${s.cena} €<br><br>
-      👤 ${document.getElementById('ime').value}<br>
-      📱 ${document.getElementById('tel').value}<br>
-      🐕 ${document.getElementById('pes').value}
-      ${document.getElementById('pasma').value ? ' (' + document.getElementById('pasma').value + ')' : ''}
-      ${document.getElementById('opombe').value ? '<br>📝 ' + document.getElementById('opombe').value : ''}
+      👤 ${ime}<br>
+      📱 ${tel}<br>
+      🐕 ${pes}
+      ${pasma ? ' (' + pasma + ')' : ''}
+      ${opombe ? '<br>📝 ' + opombe : ''}
     `;
     document.getElementById('summary').innerHTML = html;
   }
@@ -1081,48 +1079,12 @@
     btn.disabled = true;
     btn.innerHTML = '⏳ Pošiljam …';
 
-    if (CONFIG.DEMO_MODE) {
-      // DEMO: simuliraj zamik
-      await new Promise(r => setTimeout(r, 800));
-      ZASEDENI_DEMO.push({
-        datum: state.selectedDate,
-        cas: state.selectedSlot,
-        trajanje: state.selectedService.trajanje
-      });
-    } else {
-      /* ── SUPABASE PRODUKCIJA ──
-      const supabase = window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_KEY);
-
-      // 1. Ustvari ali najdi stranko
-      const { data: stranka } = await supabase
-        .from('stranke_psov')
-        .insert({
-          ime_lastnika: document.getElementById('ime').value,
-          telefon: document.getElementById('tel').value,
-          email: document.getElementById('email').value || null,
-          ime_psa: document.getElementById('pes').value,
-          pasma: document.getElementById('pasma').value || null,
-          opombe: document.getElementById('opombe').value || null
-        })
-        .select()
-        .single();
-
-      // 2. Ustvari termin
-      const startDT = `${state.selectedDate}T${state.selectedSlot}:00`;
-      const endMin = timeToMin(state.selectedSlot) + state.selectedService.trajanje;
-      const endDT = `${state.selectedDate}T${minToTime(endMin)}:00`;
-
-      await supabase
-        .from('termini')
-        .insert({
-          stranka_id: stranka.id,
-          storitev_id: state.selectedService.id,
-          datum_cas: startDT,
-          konec: endDT,
-          status: 'caka'
-        });
-      */
-    }
+    await new Promise(r => setTimeout(r, 800));
+    ZASEDENI_DEMO.push({
+      datum: state.selectedDate,
+      cas: state.selectedSlot,
+      trajanje: state.selectedService.trajanje
+    });
 
     document.getElementById('final-summary').innerHTML = document.getElementById('summary').innerHTML;
     goStep(4);

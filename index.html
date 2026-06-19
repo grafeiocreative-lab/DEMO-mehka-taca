@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="color-scheme" content="light only">
+  <meta name="color-scheme" content="light dark">
   <title>Mehka taca | Naroči termin za ljubljenčka</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -21,7 +21,6 @@
       --radius-card: 20px;
       --radius-pill: 50px;
       --radius-section: 32px;
-      color-scheme: light only;
     }
 
     * { margin:0; padding:0; box-sizing:border-box; }
@@ -569,6 +568,8 @@
       text-decoration: none;
     }
 
+    .intro-text { color: #666; }
+
     /* ---------- SCROLL REVEAL ---------- */
     .reveal {
       opacity: 0;
@@ -582,6 +583,7 @@
 
     /* ---------- MOBILE ---------- */
     @media (max-width: 768px) {
+      .hero h1 { font-size: clamp(3.2rem, 12vw, 8rem); }
       .hero-inner { min-height: 360px; padding: 2rem 1.2rem; }
       .booking { border-radius: 24px; padding: 1.8rem 1.2rem; margin: 1.5rem 0.5rem; }
       .about-grid { grid-template-columns: 1fr; }
@@ -590,12 +592,45 @@
       .svc { padding: 1.2rem 0.8rem; }
       .svc-icon { width: 56px; height: 56px; }
       .svc h3 { font-size: 1rem; }
-      .slots-grid { grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); }
+      .b-group { min-width: 0; }
+      .b-group input,
+      .b-group select,
+      .b-group textarea { font-size: 1rem; }
+      .slots-grid { grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); }
+      .slot-btn { min-height: 44px; padding: 0.6rem 0.3rem; }
+      .btn-ghost { min-height: 44px; }
       .trust-bar { gap: 1.5rem; }
       .contact-bar { flex-direction: column; }
     }
     @media (max-width: 420px) {
       .services { grid-template-columns: 1fr; }
+    }
+
+    /* ---------- DARK MODE ---------- */
+    @media (prefers-color-scheme: dark) {
+      body { background: #1C1C1E; color: #F5F5F5; }
+
+      .intro-text { color: #8E8E93; }
+
+      .svc {
+        background: #2C2C2E;
+        border-color: rgba(255,255,255,0.08);
+      }
+      .svc h3 { color: #F5F5F5; }
+      .svc-desc { color: #8E8E93; }
+      .svc-price { background: #3A3A3C; }
+      .svc-time { background: rgba(255,107,107,0.15); color: #F5F5F5; }
+
+      .trust-bar { background: #2C2C2E; }
+      .trust-label { color: #8E8E93; }
+
+      .about-text p { color: #AEAEB2; }
+
+      .contact-card { background: #2C2C2E; }
+      .contact-card .c-label { color: #8E8E93; }
+      .contact-card a { color: #F5F5F5; }
+
+      footer { background: #0C0C0C; }
     }
   </style>
 </head>
@@ -625,7 +660,7 @@
     <div class="section-head reveal">
       <h2>Naše storitve</h2>
     </div>
-    <p class="reveal" style="margin-bottom:1.5rem; color:#666;">Izberi storitev in nadaljuj z naročilom termina.</p>
+    <p class="reveal intro-text" style="margin-bottom:1.5rem;">Izberi storitev in nadaljuj z naročilom termina.</p>
 
     <div class="services reveal" id="services-grid">
       <!-- JS napolni iz STORITVE array -->
